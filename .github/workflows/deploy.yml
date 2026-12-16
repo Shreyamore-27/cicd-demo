@@ -37,7 +37,7 @@ jobs:
           docker push $REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG
           docker push $REGISTRY/$ECR_REPOSITORY:latest
 
-   deploy:
+  deploy:
     needs: build-and-push
     runs-on: ubuntu-latest
     steps:
