@@ -5,7 +5,7 @@ from flask import Flask, jsonify
 
 app = Flask(__name__)
 
-# Create a connection to the MySQL server
+
 def get_server_connection():
     return mysql.connector.connect(
         host=os.environ.get("DB_HOST"),
