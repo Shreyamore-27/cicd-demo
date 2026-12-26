@@ -176,7 +176,7 @@ jobs:
           wait-for-service-stability: true
 
 
-  # FAILURE NOTIFICATION
+  # FAILURE NOTIFICATION USING AMAZON SNS
   notify-failure:
     name: Pipeline Failure Notification
     needs:
@@ -189,24 +189,24 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Send failure notification
-        uses: dawidd6/action-send-mail@v4
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
         with:
-          server_address: ${{ secrets.SMTP_SERVER }}
-          server_port: ${{ secrets.SMTP_PORT }}
-          secure: true
-          username: ${{ secrets.SMTP_USERNAME }}
-          password: ${{ secrets.SMTP_PASSWORD }}
-          subject: "CI/CD Pipeline Failed - Student App"
-          to: ${{ secrets.NOTIFICATION_EMAIL }}
-          from: ${{ secrets.MAIL_FROM }}
-          body: |
-            The Student App CI/CD pipeline has failed.
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ap-south-1
 
-            Repository: ${{ github.repository }}
-            Branch: ${{ github.ref_name }}
-            Commit: ${{ github.sha }}
-            Event: ${{ github.event_name }}
+      - name: Send failure notification through Amazon SNS
+        run: |
+          aws sns publish \
+            --topic-arn "arn:aws:sns:ap-south-1:143784554360:Github-actions-failure-alerts" \
+            --subject "CI/CD Pipeline Failed - Student App" \
+            --message "The Student App CI/CD pipeline has failed.
 
-            Check the failed workflow:
-            ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          Repository: ${{ github.repository }}
+          Branch: ${{ github.ref_name }}
+          Commit: ${{ github.sha }}
+          Event: ${{ github.event_name }}
+
+          Check the failed workflow:
+          ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
