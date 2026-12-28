@@ -20,16 +20,16 @@ pipeline {
         }
 
         stage('Install Dependencies and Test') {
-            steps {
-                sh '''
-                    docker run --rm \
-                      -v "$WORKSPACE:/app" \
-                      -w /app \
-                      python:3.13-slim \
-                      sh -c "pip install -r requirements-dev.txt && pytest tests/test_app.py -v"
-                '''
-            }
-        }
+    steps {
+        sh '''
+            docker run --rm \
+              -v "$WORKSPACE:/app" \
+              -w /app \
+              python:3.13-slim \
+              sh -c "pip install -r requirements.txt pytest==8.3.5 && pytest tests/test_app.py -v"
+        '''
+    }
+}
 
         stage('Docker Build') {
             steps {
