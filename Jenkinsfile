@@ -29,7 +29,7 @@ stage('Install Dependencies and Test') {
                 tar -xzf - -C /app &&
                 cd /app &&
                 pip install -r requirements.txt pytest==8.3.5 &&
-                pytest tests/test_app.py -v
+               python -m pytest tests/test_app.py -v
             '
         '''
     }
